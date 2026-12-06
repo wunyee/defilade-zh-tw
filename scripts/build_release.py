@@ -168,15 +168,18 @@ def strip_dev_features(src: str) -> str:
     ]:
         src = src.replace(reset_line, "")
 
-    # 8. Simplify _compile_helper_regexes
-    src = re.sub(
-        r"func _compile_helper_regexes\(\) -> void:.*?(?=\nfunc _init_cjk_font)",
-        'func _compile_helper_regexes() -> void:\n'
+    # 8. Simplify _compile_helper_regexes (use lambda so re.sub never unescapes backslashes)
+    clean_regex_fn = (
+        "func _compile_helper_regexes() -> void:\n"
         '\t_rx_has_cjk = RegEx.new()\n'
         '\t_rx_has_cjk.compile("[\\\\x{4E00}-\\\\x{9FFF}\\\\x{3400}-\\\\x{4DBF}\\\\x{F900}-\\\\x{FAFF}]")\n'
         "\n"
         "\t_rx_bbcode_tag = RegEx.new()\n"
-        '\t_rx_bbcode_tag.compile("\\\\[[^\\\\]]+\\\\]")\n',
+        '\t_rx_bbcode_tag.compile("\\\\[[^\\\\]]+\\\\]")\n'
+    )
+    src = re.sub(
+        r"func _compile_helper_regexes\(\) -> void:.*?(?=\nfunc _init_cjk_font)",
+        lambda _m: clean_regex_fn,
         src,
         flags=re.S,
     )
@@ -268,6 +271,9 @@ def verify_release(rel_mod: Path, zip_path: Path) -> tuple[int, int]:
     for tok in forbidden:
         if tok in gd_src:
             errors.append(f"Forbidden token '{tok}' found in release main.gd")
+
+    if r'[\\x{4E00}' not in gd_src or r'\\[[^\\]]+\\]' not in gd_src:
+        errors.append("release main.gd: regex string escape sequences were corrupted (missing double backslashes)")
 
     for ln, line in enumerate(gd_lines, 1):
         if line.startswith(" "):
