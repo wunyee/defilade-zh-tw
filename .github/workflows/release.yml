@@ -50,10 +50,14 @@ jobs:
           - 動態樣板：**${PAT_COUNT}** 條
           - 壓縮檔：\`${ZIP_NAME}\`
 
+          ### 前置需求
+          - 必須先安裝 **[DefiladeSE](https://www.nexusmods.com/defilade/mods/3)**
+
           ### 安裝方式
-          1. 下載下方 \`${ZIP_NAME}\`
-          2. 解壓縮至 Defilade 遊戲根目錄（與 \`Defilade.exe\` 同層），確認路徑為 \`mods/zh_tw_localization/mod.json\`
-          3. 透過 Steam 啟動遊戲即可套用繁體中文（遊戲內按 \`F9\` 調整字型與開關，\`F7\` 熱重載）
+          1. 先安裝前置模組 [DefiladeSE](https://www.nexusmods.com/defilade/mods/3)
+          2. 下載下方 \`${ZIP_NAME}\`
+          3. 解壓縮至 Defilade 遊戲根目錄（與 \`Defilade.exe\` 同層），確認路徑為 \`mods/zh_tw_localization/mod.json\`
+          4. 透過 Steam 啟動遊戲即可套用繁體中文（遊戲內按 \`F9\` 調整字型與開關，\`F7\` 熱重載）
           EOF
           )
 

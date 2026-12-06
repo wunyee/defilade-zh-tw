@@ -1,8 +1,13 @@
 [size=5][b]Defilade 繁體中文（台灣用語）本地化模組[/b][/size]
 [size=3]Traditional Chinese (Taiwan) Localization Mod for Defilade (DefiladeSE)[/size]
 
-專為 [b]Defilade（含 Demo）[/b] 製作的繁體中文（台灣用語）介面漢化模組，透過遊戲內建的 [b]DefiladeSE[/b] 執行期載入，不修改 `Defilade.exe` 或 `Defilade.pck`。
+專為 [b]Defilade（含 Demo）[/b] 製作的繁體中文（台灣用語）介面漢化模組，需搭配 [url=https://www.nexusmods.com/defilade/mods/3][b]DefiladeSE[/b][/url] 執行期載入，不修改 `Defilade.exe` 或 `Defilade.pck`。
 本發布版為[b]純漢化版本[/b]，僅載入繁中字型與翻譯，不包含任何掃描或匯出寫檔功能。
+
+[size=4][b]■ 前置需求（Requirements）[/b][/size]
+[list]
+[*] [url=https://www.nexusmods.com/defilade/mods/3][b]DefiladeSE — Defilade Script Extender & Mod Menu[/b][/url]（必須先安裝）
+[/list]
 
 [size=4][b]■ 功能特色[/b][/size]
 [list]
@@ -14,7 +19,8 @@
 
 [size=4][b]■ 安裝教學[/b][/size]
 [list=1]
-[*] 下載並解壓縮檔案至 Defilade 遊戲根目錄（與 `Defilade.exe` 同層）。
+[*] 先安裝前置模組 [url=https://www.nexusmods.com/defilade/mods/3][b]DefiladeSE[/b][/url]。
+[*] 下載並解壓縮本模組至 Defilade 遊戲根目錄（與 `Defilade.exe` 同層），或使用 Vortex 安裝。
 [*] 確認資料夾路徑為：`Defilade Demo\mods\zh_tw_localization\mod.json`。
 [*] 透過 Steam 啟動遊戲即自動生效。
 [/list]

@@ -1,8 +1,14 @@
 # Defilade 繁體中文（台灣）本地化模組 / Traditional Chinese (Taiwan) Localization
 
-專為 **Defilade（含 Demo）** 打造的繁體中文（台灣用語）執行期介面漢化模組，透過內建 **DefiladeSE** 載入，無須修改遊戲主程式（`Defilade.exe`）或拆包 `Defilade.pck`。
+專為 **Defilade（含 Demo）** 打造的繁體中文（台灣用語）執行期介面漢化模組，需搭配 **[DefiladeSE](https://www.nexusmods.com/defilade/mods/3)** 載入，無須修改遊戲主程式（`Defilade.exe`）或拆包 `Defilade.pck`。
 
 > 本發布版為**純漢化版**，僅執行字型掛載與介面翻譯，不包含任何文本掃描或 UI 匯出寫檔功能。
+
+---
+
+## 前置需求（Requirements）
+
+- **[DefiladeSE — Defilade Script Extender & Mod Menu](https://www.nexusmods.com/defilade/mods/3)**（必須先安裝，支援 Vortex 或手動安裝）
 
 ---
 
@@ -18,8 +24,9 @@
 
 ## 安裝方式（Installation）
 
-1. 下載最新的 `defilade-zh-tw-localization-v1.0.0.zip`。
-2. 將壓縮檔直接解壓縮至 **Defilade 遊戲根目錄**（例如 `C:\Program Files (x86)\Steam\steamapps\common\Defilade Demo\`），確認路徑結構如下：
+1. 先安裝前置模組 **[DefiladeSE](https://www.nexusmods.com/defilade/mods/3)**（可透過 Vortex 或手動解壓至遊戲根目錄）。
+2. 前往 [Releases](https://github.com/wunyee/defilade-zh-tw/releases/latest) 下載最新的 `defilade-zh-tw-localization-v1.0.0.zip`。
+3. 將壓縮檔直接解壓縮至 **Defilade 遊戲根目錄**（例如 `C:\Program Files (x86)\Steam\steamapps\common\Defilade Demo\`），確認路徑結構如下：
    ```text
    Defilade Demo/
    └── mods/
@@ -30,7 +37,7 @@
            ├── patterns_zh_tw.json
            └── fonts/
    ```
-3. 透過 Steam 啟動遊戲即可自動套用繁體中文。
+4. 透過 Steam 啟動遊戲即可自動套用繁體中文。
 
 ---
 
@@ -53,9 +60,9 @@
 
 ## English Summary
 
-A runtime **Traditional Chinese (Taiwan)** localization mod for **Defilade** powered by **DefiladeSE**.
+A runtime **Traditional Chinese (Taiwan)** localization mod for **Defilade**, requiring **[DefiladeSE](https://www.nexusmods.com/defilade/mods/3)**.
 - Pure localization only (zero disk writes, no text scanning or UI dumping).
-- Extract `mods/zh_tw_localization/` into your Defilade installation folder and launch via Steam.
+- Install **[DefiladeSE](https://www.nexusmods.com/defilade/mods/3)** first, then extract `mods/zh_tw_localization/` into your Defilade installation folder and launch via Steam.
 - Press `F9` for Mod Menu settings (enable/disable, font & weight options) or `F7` to hot-reload.
 
 ---
