@@ -1,0 +1,10 @@
+{
+  "id": "zh_tw_localization",
+  "name": "繁體中文（台灣）本地化模組 (Traditional Chinese TW)",
+  "version": "1.0.0",
+  "author": "Local TW Localization",
+  "description": "《Defilade》本地繁體中文（台灣用語）即時翻譯模組：自動掛載繁體中文字型後備、精準詞彙與樣板翻譯、未翻譯文本自動採集（untranslated.json）與 F7 熱重載。",
+  "priority": 200,
+  "depends": [],
+  "entry": "main.gd"
+}

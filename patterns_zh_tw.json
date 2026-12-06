@@ -1,0 +1,646 @@
+[
+  {
+    "pattern": "^(?i)loading\\.{0,3}$",
+    "replace": "載入中…",
+    "comment": "Loading indicator"
+  },
+  {
+    "pattern": "^(?i)connecting\\.{0,3}$",
+    "replace": "連線中…",
+    "comment": "Connecting indicator"
+  },
+  {
+    "pattern": "^(?i)saving\\.{0,3}$",
+    "replace": "儲存中…",
+    "comment": "Saving indicator"
+  },
+  {
+    "pattern": "^(?i)squad\\s+(\\d+)$",
+    "replace": "第 $1 小隊",
+    "comment": "Numbered squad"
+  },
+  {
+    "pattern": "^(?i)team\\s+(\\d+)$",
+    "replace": "隊伍 $1",
+    "comment": "Numbered team"
+  },
+  {
+    "pattern": "^(?i)player\\s+(\\d+)$",
+    "replace": "玩家 $1",
+    "comment": "Numbered player"
+  },
+  {
+    "pattern": "^(?i)wave\\s+(\\d+)$",
+    "replace": "第 $1 波",
+    "comment": "Numbered wave"
+  },
+  {
+    "pattern": "^(?i)floor\\s+(\\d+)$",
+    "replace": "$1 樓",
+    "comment": "Building floor"
+  },
+  {
+    "pattern": "^(?i)reloading\\s*\\(([^)]+)\\)$",
+    "replace": "裝填中（$1）",
+    "comment": "Reload timer"
+  },
+  {
+    "pattern": "^(?i)(\\d+)\\s*/\\s*(\\d+)\\s+alive$",
+    "replace": "存活 $1 / $2",
+    "comment": "Alive count"
+  },
+  {
+    "pattern": "^(?i)(\\d+)\\s+men$",
+    "replace": "$1 名士兵",
+    "comment": "Soldier count"
+  },
+  {
+    "pattern": "^(?i)(\\d+)\\s+squads?$",
+    "replace": "$1 支小隊",
+    "comment": "Squad count"
+  },
+  {
+    "pattern": "^(?i)(\\d+)\\s+vehicles?$",
+    "replace": "$1 輛載具",
+    "comment": "Vehicle count"
+  },
+  {
+    "pattern": "^(?i)tickets\\s*[:：]\\s*(.+)$",
+    "replace": "兵力值：$1",
+    "comment": "Tickets value"
+  },
+  {
+    "pattern": "^(?i)supply\\s*[:：]\\s*(.+)$",
+    "replace": "補給：$1",
+    "comment": "Supply value"
+  },
+  {
+    "pattern": "^(?i)ammo\\s*[:：]\\s*(.+)$",
+    "replace": "彈藥：$1",
+    "comment": "Ammo value"
+  },
+  {
+    "pattern": "^(?i)health\\s*[:：]\\s*(.+)$",
+    "replace": "生命值：$1",
+    "comment": "Health value"
+  },
+  {
+    "pattern": "^(?i)fps\\s*cap\\s*[:：]\\s*(.+)$",
+    "replace": "FPS 上限：$1",
+    "comment": "FPS cap setting"
+  },
+  {
+    "pattern": "^(?i)camera\\s*speed\\s*[:：]\\s*(.+)$",
+    "replace": "鏡頭速度：$1",
+    "comment": "Camera speed setting"
+  },
+  {
+    "pattern": "^(?i)ai\\s*supply\\s*[:：]\\s*(.+)$",
+    "replace": "AI 補給：$1",
+    "comment": "AI supply setting"
+  },
+  {
+    "pattern": "^(?i)map\\s*size\\s*[:：]\\s*(.+)$",
+    "replace": "地圖尺寸：$1",
+    "comment": "Map size setting"
+  },
+  {
+    "pattern": "^(?i)fog\\s*of\\s*war\\s*[:：]\\s*(.+)$",
+    "replace": "戰爭迷霧：$1",
+    "comment": "Fog of war setting"
+  },
+  {
+    "pattern": "^(?i)graphics\\s*[:：]\\s*(.+)$",
+    "replace": "畫質：$1",
+    "comment": "Graphics setting"
+  },
+  {
+    "pattern": "^(?i)anti-aliasing\\s*[:：]\\s*(.+)$",
+    "replace": "反鋸齒：$1",
+    "comment": "Anti-aliasing setting"
+  },
+  {
+    "pattern": "^(?i)vsync\\s*[:：]\\s*(.+)$",
+    "replace": "垂直同步：$1",
+    "comment": "VSync setting"
+  },
+  {
+    "pattern": "^(?i)fullscreen\\s*[:：]\\s*(.+)$",
+    "replace": "全螢幕：$1",
+    "comment": "Fullscreen setting"
+  },
+  {
+    "pattern": "^(?i)voice\\s*(?:volume|level)\\s*[:：]\\s*(.+)$",
+    "replace": "語音音量：$1",
+    "comment": "Voice volume setting"
+  },
+  {
+    "pattern": "^(?i)master\\s*volume\\s*[:：]\\s*(.+)$",
+    "replace": "主音量：$1",
+    "comment": "Master volume setting"
+  },
+  {
+    "pattern": "^(?i)music\\s*volume\\s*[:：]\\s*(.+)$",
+    "replace": "音樂音量：$1",
+    "comment": "Music volume setting"
+  },
+  {
+    "pattern": "^(?i)sfx\\s*volume\\s*[:：]\\s*(.+)$",
+    "replace": "音效音量：$1",
+    "comment": "SFX volume setting"
+  },
+  {
+    "pattern": "^(?i)(\\d+)\\s+MIN$",
+    "replace": "$1 分鐘",
+    "comment": "Minutes duration"
+  },
+  {
+    "pattern": "^(?i)A MINUTE,\\s*(\\d+)\\s+LORR(?:Y|IES)$",
+    "replace": "每分鐘，$1 輛補給卡車",
+    "comment": "Lorries per minute"
+  },
+  {
+    "pattern": "^(?i)HOLD ITS SQUARE\\s+(\\d+)s\\s+TO TAKE IT$",
+    "replace": "守住城鎮廣場 $1 秒即可佔領",
+    "comment": "Capture countdown banner"
+  },
+  {
+    "pattern": "^DEMO\\s*·\\s*(.+)$",
+    "replace": "試玩版 · $1",
+    "comment": "Demo build banner"
+  },
+  {
+    "pattern": "^(?i)renderer\\s+(.+)$",
+    "replace": "渲染引擎：$1",
+    "comment": "Renderer indicator"
+  },
+  {
+    "pattern": "^(?i)the men think, see and shoot the same at every preset\\.\\s*Renderer:\\s*(.+)$",
+    "replace": "無論選擇何種畫質預設，士兵的思考、視野與射擊表現皆完全一致。渲染引擎：$1",
+    "comment": "Graphics preset renderer note"
+  },
+  {
+    "pattern": "^(?i)stops the match for every player\\s*·\\s*(\\d+)\\s+left$",
+    "replace": "為所有玩家暫停對戰  ·  剩餘 $1 次",
+    "comment": "Multiplayer pause remaining count"
+  },
+  {
+    "pattern": "^(?i)FORTIFY\\s+(\\d+)$",
+    "replace": "構築工事  $1",
+    "comment": "Fortify button with supply cost"
+  },
+  {
+    "pattern": "^(?i)COMING\\s+(\\d+)\\s*S$",
+    "replace": "即將抵達（$1 秒）",
+    "comment": "Supply lorry ETA countdown"
+  },
+  {
+    "pattern": "^(?i)TAKING\\s+(\\d+)\\s*s$",
+    "replace": "佔領中  $1 秒",
+    "comment": "Town capture countdown"
+  },
+  {
+    "pattern": "^(?i)TRAINING\\s+(\\d+)\\s*S$",
+    "replace": "訓練中  $1 秒",
+    "comment": "Unit training countdown"
+  },
+  {
+    "pattern": "^(?i)(\\d+)\\s+OF\\s+(\\d+)\\s+\\+(\\d+)\\s+TRAINING$",
+    "replace": "$1 / $2  +$3 訓練中",
+    "comment": "Cap count plus training queue (must precede X OF Y)"
+  },
+  {
+    "pattern": "^(?i)(\\d+)\\s+OF\\s+(\\d+)$",
+    "replace": "$1 / $2",
+    "comment": "Cap count"
+  },
+  {
+    "pattern": "^(?i)(\\d+)\\s*·\\s*(\\d+)\\s+(?:MAN|MEN)$",
+    "replace": "$1  ·  $2 人",
+    "comment": "Cost and manpower requirement"
+  },
+  {
+    "pattern": "^(?i)(\\d+)\\s+MAN$",
+    "replace": "$1 人",
+    "comment": "Single manpower requirement"
+  },
+  {
+    "pattern": "^(?i)(\\d+)\\s*M\\s+DUG$",
+    "replace": "已挖掘 $1 公尺",
+    "comment": "Trench dug length"
+  },
+  {
+    "pattern": "^(?i)DRONE PILOT\\s+(\\d+\\s*/\\s*\\d+)$",
+    "replace": "無人機飛手  $1",
+    "comment": "Outpost drone pilot slot"
+  },
+  {
+    "pattern": "^(?i)GUNNER\\s+(\\d+\\s*/\\s*\\d+)$",
+    "replace": "陣地射手  $1",
+    "comment": "Outpost gunner slot"
+  },
+  {
+    "pattern": "^(?i)MORTAR CREW\\s+(\\d+\\s*/\\s*\\d+)$",
+    "replace": "迫擊砲班  $1",
+    "comment": "Outpost mortar crew slot"
+  },
+  {
+    "pattern": "^(?i)OBSERVER\\s+(\\d+\\s*/\\s*\\d+)$",
+    "replace": "前進觀測員  $1",
+    "comment": "Outpost observer slot"
+  },
+  {
+    "pattern": "^(?i)RUNNER\\s+(\\d+\\s*/\\s*\\d+)$",
+    "replace": "壕溝補給兵  $1",
+    "comment": "Outpost runner slot"
+  },
+  {
+    "pattern": "^(?i)MEDEVACS\\s+(\\d+\\s*/\\s*\\d+)$",
+    "replace": "後送組  $1",
+    "comment": "Outpost medevac slot"
+  },
+  {
+    "pattern": "^(?i)Everybody off\\.\\s*(\\d+)\\s+aboard\\.$",
+    "replace": "全員下車。目前車內 $1 人。",
+    "comment": "Vehicle dismount tooltip with passenger count"
+  },
+  {
+    "pattern": "^(?i)(x[\\d.]+)\\s+A DELIVERY$",
+    "replace": "$1 每趟",
+    "comment": "Delivery multiplier chip"
+  },
+  {
+    "pattern": "^(?i)ROAD\\s+(\\d+)\\s*M$",
+    "replace": "路程 $1 公尺",
+    "comment": "Road distance under supply bar"
+  },
+  {
+    "pattern": "^(?i)(\\d+)\\s+BASES?\\s+SUPPLIED$",
+    "replace": "$1 座基地補給中",
+    "comment": "Stock bar supplied base count"
+  },
+  {
+    "pattern": "^(?i)([+-]?\\d+)\\s*/\\s*MIN$",
+    "replace": "$1／分",
+    "comment": "Stock bar supply income per minute"
+  },
+  {
+    "pattern": "^(?i)NEEDS\\s+(.+)$",
+    "replace": "需要 $1",
+    "comment": "Locked card requirement reason"
+  },
+  {
+    "pattern": "^(?i)FORWARD BASE\\s+BUILDING\\s+(\\d+%)$",
+    "replace": "前進基地興建中 $1",
+    "comment": "FORWARD BASE construction progress"
+  },
+  {
+    "pattern": "^(?i)FORWARD BASE\\s+(\\d+%),\\s*NO\\s+MEN$",
+    "replace": "前進基地 $1（無人施工）",
+    "comment": "FORWARD BASE construction paused no men"
+  },
+  {
+    "pattern": "^(?i)OUTPOST\\s+BUILDING\\s+(\\d+%)$",
+    "replace": "前哨站興建中 $1",
+    "comment": "OUTPOST construction progress"
+  },
+  {
+    "pattern": "^(?i)OUTPOST\\s+(\\d+%),\\s*NO\\s+MEN$",
+    "replace": "前哨站 $1（無人施工）",
+    "comment": "OUTPOST construction paused no men"
+  },
+  {
+    "pattern": "^(?i)BARRACKS\\s+BUILDING\\s+(\\d+%)$",
+    "replace": "兵營興建中 $1",
+    "comment": "BARRACKS construction progress"
+  },
+  {
+    "pattern": "^(?i)BARRACKS\\s+(\\d+%),\\s*NO\\s+MEN$",
+    "replace": "兵營 $1（無人施工）",
+    "comment": "BARRACKS construction paused no men"
+  },
+  {
+    "pattern": "^(?i)FACTORY\\s+BUILDING\\s+(\\d+%)$",
+    "replace": "兵工廠興建中 $1",
+    "comment": "FACTORY construction progress"
+  },
+  {
+    "pattern": "^(?i)FACTORY\\s+(\\d+%),\\s*NO\\s+MEN$",
+    "replace": "兵工廠 $1（無人施工）",
+    "comment": "FACTORY construction paused no men"
+  },
+  {
+    "pattern": "^(?i)RESEARCH\\s+BUILDING\\s+(\\d+%)$",
+    "replace": "研發中心興建中 $1",
+    "comment": "RESEARCH construction progress"
+  },
+  {
+    "pattern": "^(?i)RESEARCH\\s+(\\d+%),\\s*NO\\s+MEN$",
+    "replace": "研發中心 $1（無人施工）",
+    "comment": "RESEARCH construction paused no men"
+  },
+  {
+    "pattern": "^(?i)HELIPAD\\s+BUILDING\\s+(\\d+%)$",
+    "replace": "停機坪興建中 $1",
+    "comment": "HELIPAD construction progress"
+  },
+  {
+    "pattern": "^(?i)HELIPAD\\s+(\\d+%),\\s*NO\\s+MEN$",
+    "replace": "停機坪 $1（無人施工）",
+    "comment": "HELIPAD construction paused no men"
+  },
+  {
+    "pattern": "^(?i)MEDIC TENT\\s+BUILDING\\s+(\\d+%)$",
+    "replace": "醫療帳篷興建中 $1",
+    "comment": "MEDIC TENT construction progress"
+  },
+  {
+    "pattern": "^(?i)MEDIC TENT\\s+(\\d+%),\\s*NO\\s+MEN$",
+    "replace": "醫療帳篷 $1（無人施工）",
+    "comment": "MEDIC TENT construction paused no men"
+  },
+  {
+    "pattern": "^(?i)CONCRETE BUNKER\\s+BUILDING\\s+(\\d+%)$",
+    "replace": "水泥碉堡興建中 $1",
+    "comment": "CONCRETE BUNKER construction progress"
+  },
+  {
+    "pattern": "^(?i)CONCRETE BUNKER\\s+(\\d+%),\\s*NO\\s+MEN$",
+    "replace": "水泥碉堡 $1（無人施工）",
+    "comment": "CONCRETE BUNKER construction paused no men"
+  },
+  {
+    "pattern": "^(?i)BUNKER\\s+BUILDING\\s+(\\d+%)$",
+    "replace": "掩體碉堡興建中 $1",
+    "comment": "BUNKER construction progress"
+  },
+  {
+    "pattern": "^(?i)BUNKER\\s+(\\d+%),\\s*NO\\s+MEN$",
+    "replace": "掩體碉堡 $1（無人施工）",
+    "comment": "BUNKER construction paused no men"
+  },
+  {
+    "pattern": "^(?i)([+-]?\\d+)\\s+A MINUTE\\s*·\\s*(x[\\d.]+)\\s+A DELIVERY$",
+    "replace": "每分鐘 $1  ·  $2 每趟",
+    "comment": "Supply summary per minute and delivery"
+  },
+  {
+    "pattern": "^(?i)(\\d+\\s*/\\s*\\d+)\\s+\\+(\\d+)\\s+COMING$",
+    "replace": "$1  +$2 前來中",
+    "comment": "Outpost slots coming with queue"
+  },
+  {
+    "pattern": "^(?i)(\\d+\\s*/\\s*\\d+)\\s+COMING$",
+    "replace": "$1  前來中",
+    "comment": "Outpost slots coming"
+  },
+  {
+    "pattern": "^(?i)ENEMY TAKING\\s+(\\d+)\\s*s$",
+    "replace": "敵軍佔領中  $1 秒",
+    "comment": "Enemy taking town banner"
+  },
+  {
+    "pattern": "^(?i)NO MEN\\s+(\\d+:\\d+)$",
+    "replace": "無人施工  $1",
+    "comment": "Construction timer paused no men"
+  },
+  {
+    "pattern": "^(?i)UNDEFENDED,\\s*LOST IN\\s+(\\d+)\\s*S$",
+    "replace": "無人防守，$1 秒後失守",
+    "comment": "Undefended countdown"
+  },
+  {
+    "pattern": "^(?i)AMMO TRUCK\\s+TRAINING\\s+(\\d+)\\s*s$",
+    "replace": "彈藥卡車訓練中  $1 秒",
+    "comment": "Ammo truck training"
+  },
+  {
+    "pattern": "^(?i)SUPPLY LORRY\\s+TRAINING\\s+(\\d+)\\s*s$",
+    "replace": "補給卡車訓練中  $1 秒",
+    "comment": "Supply lorry training"
+  },
+  {
+    "pattern": "^(?i)DIGGER\\s+TRAINING\\s+(\\d+)\\s*s$",
+    "replace": "工程挖土機建造中  $1 秒",
+    "comment": "Digger building"
+  },
+  {
+    "pattern": "^(?i)MEDEVAC\\s+TRAINING\\s+(\\d+)\\s*s$",
+    "replace": "傷患後送兵訓練中  $1 秒",
+    "comment": "Medevac training"
+  },
+  {
+    "pattern": "^(?i)AMBULANCE\\s+TRAINING\\s+(\\d+)\\s*s$",
+    "replace": "裝甲救護車整備中  $1 秒",
+    "comment": "Ambulance training"
+  },
+  {
+    "pattern": "^(?i)(.+?)\\s+TRAINING\\s+(\\d+)\\s*s$",
+    "replace": "$1 訓練中  $2 秒",
+    "comment": "Generic unit training countdown"
+  },
+  {
+    "pattern": "^Who holds the town, and what holding it is worth:\\s*(\\d+%)\\s+more on every load your lorries bring\\.\\s*A clock shows while it is changing hands\\.$",
+    "replace": "顯示城鎮目前的控制權與佔領加成：每趟補給卡車運量提高 $1。爭奪易主期間會顯示倒數計時。"
+  },
+  {
+    "pattern": "^(?i)EVERY MEDIC TENT HAS ITS\\s+(\\d+)$",
+    "replace": "每座醫療帳篷皆已滿編（$1 人）"
+  },
+  {
+    "pattern": "^A, B and C on the map\\. Stand men on one with none of the enemy there to take it\\. Each one you hold adds (\\d+) men a minute\\.$",
+    "replace": "地圖上的 A、B、C 據點。派士兵進駐且範圍內無敵軍即可佔領；每佔領一座據點，每分鐘額外增加 $1 名人力。"
+  },
+  {
+    "pattern": "^Your money for bases, buildings, men and vehicles\\. Lorries bring it in, and every town you hold adds (\\d+%) to each load\\.$",
+    "replace": "用於興建基地與建築、訓練士兵及生產載具的補給資源。由補給卡車運送入帳，每佔領一座城鎮可讓每趟運量提高 $1。"
+  },
+  {
+    "pattern": "^Slides (.+?) off the screen for a clear view of the battle, and brings it back\\.$",
+    "replace": "將 $1 移出畫面以獲得更清楚的戰場視野，再點一次即可恢復顯示。"
+  },
+  {
+    "pattern": "^What a plain right-click on the ground does for this squad\\. MOVE gets there\\. ATTACK MOVE fights its way there and takes it\\. SECURE AREA clears the ground round the click and holds it\\.(?:.*?) DIRECT puts every man under your direct control\\.$",
+    "replace": "設定對地面單純按右鍵時本小隊的預設指令。「移動」直接前往；「攻擊移動」沿途交戰並推進；「肅清區域」清剿目標周圍並固守；「直接控制」則由你親自操控每名士兵。"
+  },
+  {
+    "pattern": "^(?i)(\\d+)\\s+RUNNERS?\\s+AT\\s+MOST$",
+    "replace": "最多 $1 名壕溝補給兵"
+  },
+  {
+    "pattern": "^(\\d+)\\s*M\\s+(\\d+%)$",
+    "replace": "$1 公尺  $2"
+  },
+  {
+    "pattern": "^(?i)FPV\\s+(.+)$",
+    "replace": "FPV 無人機  $1"
+  },
+  {
+    "pattern": "^(?i)match time\\s+(\\d+:\\d+)$",
+    "replace": "對戰時間  $1"
+  },
+  {
+    "pattern": "^(?i)(\\d+)\\s+MEN\\s*·\\s*(.+)$",
+    "replace": "$1 人 · $2"
+  },
+  {
+    "pattern": "^(?i)SECTION\\s+(\\d+)\\s*\\|\\s*(\\d+)\\s+MEN$",
+    "replace": "第 $1 分隊 | $2 人"
+  },
+  {
+    "pattern": "^(?i)SECTION\\s+(\\d+)\\s*\\|\\s*1\\s+MAN$",
+    "replace": "第 $1 分隊 | 1 人"
+  },
+  {
+    "pattern": "^(?i)SECTION\\s+(\\d+)$",
+    "replace": "第 $1 分隊"
+  },
+  {
+    "pattern": "^(?i)SQUAD\\s+(\\d+)\\s*\\|\\s*(\\d+)\\s+MEN$",
+    "replace": "第 $1 小隊 | $2 人"
+  },
+  {
+    "pattern": "^(?i)SQUAD\\s+(\\d+)\\s*\\|\\s*1\\s+MAN$",
+    "replace": "第 $1 小隊 | 1 人"
+  },
+  {
+    "pattern": "^(?i)IN THE HULLS\\s*\\|\\s*(\\d+)$",
+    "replace": "載具乘員 | $1"
+  },
+  {
+    "pattern": "^(?i)FALLEN\\s*\\|\\s*(\\d+)$",
+    "replace": "陣亡名單 | $1"
+  },
+  {
+    "pattern": "^(?i)HOME\\s*\\|\\s*(\\d+)$",
+    "replace": "返營中 | $1"
+  },
+  {
+    "pattern": "^(?i)MEN\\s+(\\d+)$",
+    "replace": "兵力 $1"
+  },
+  {
+    "pattern": "^(?i)SMOKE\\s+(\\d+)$",
+    "replace": "煙霧彈 $1"
+  },
+  {
+    "pattern": "^(?i)GRENADE\\s+(\\d+)$",
+    "replace": "手榴彈 $1"
+  },
+  {
+    "pattern": "^(?i)ROCKET\\s+(\\d+)$",
+    "replace": "火箭筒 $1"
+  },
+  {
+    "pattern": "^(?i)AMMO\\s+(\\d+%)$",
+    "replace": "彈藥 $1"
+  },
+  {
+    "pattern": "^(?i)(\\d+)\\s+MEN$",
+    "replace": "$1 人"
+  },
+  {
+    "pattern": "^(?i)1\\s+MAN$",
+    "replace": "1 人"
+  },
+  {
+    "pattern": "^(?i)(\\d+)\\s*/\\s*(\\d+)\\s+XP$",
+    "replace": "$1 / $2 經驗"
+  },
+  {
+    "pattern": "^(?i)(\\d+)\\s+XP$",
+    "replace": "$1 經驗"
+  },
+  {
+    "pattern": "^(?i)(\\d+)\\s+ROUNDS?$",
+    "replace": "$1 發"
+  },
+  {
+    "pattern": "^(?i)(\\d+)\\s+GUNS?\\s*·\\s*(\\d+)\\s+ROUNDS?$",
+    "replace": "$1 門火砲 · $2 發"
+  },
+  {
+    "pattern": "^(?i)(\\d+)\\s*/\\s*(\\d+)\\s*·\\s*DEPLOYED\\s*·\\s*LOAD\\s+(\\d+s)$",
+    "replace": "$1/$2 · 已部署 · 裝填 $3"
+  },
+  {
+    "pattern": "^(?i)(\\d+)\\s*/\\s*(\\d+)\\s*·\\s*DEPLOYED$",
+    "replace": "$1/$2 · 已部署"
+  },
+  {
+    "pattern": "^(?i)(\\d+)\\s*/\\s*(\\d+)\\s*·\\s*PACKING$",
+    "replace": "$1/$2 · 收裝中"
+  },
+  {
+    "pattern": "^(?i)DRAG TO SIZE\\s*·\\s*(\\d+\\s*M)$",
+    "replace": "拖曳調整大小 · $1"
+  },
+  {
+    "pattern": "^(?i)Put down a gunner at\\s+(\\d+\\s*m)$",
+    "replace": "在 $1 處擊倒一名機槍手"
+  },
+  {
+    "pattern": "^(?i)Revived\\s+(.+)$",
+    "replace": "救起了 $1"
+  },
+  {
+    "pattern": "^(?i)BARRACKS\\s*·\\s*NEAR\\s+(.+)$",
+    "replace": "兵營 · 靠近 $1"
+  },
+  {
+    "pattern": "^(?i)FORWARD BASE\\s*·\\s*NEAR\\s+(.+)$",
+    "replace": "前進基地 · 靠近 $1"
+  },
+  {
+    "pattern": "^(?i)MEDIC TENT\\s*·\\s*NEAR\\s+(.+)$",
+    "replace": "野戰醫療帳篷 · 靠近 $1"
+  },
+  {
+    "pattern": "^(?i)NEAR\\s+([A-Z0-9]+)$",
+    "replace": "靠近 $1"
+  },
+  {
+    "pattern": "^(?i)POINT\\s+([A-Z0-9]+)$",
+    "replace": "據點 $1"
+  },
+  {
+    "pattern": "^(?i)A MAN AT\\s+(\\d+\\s*M)$",
+    "replace": "目標：距離 $1 的步兵"
+  },
+  {
+    "pattern": "^(?i)Settled after\\s+([^,]+),\\s+(.+)\\s+lying$",
+    "replace": "穩槍時間 $1，臥姿 $2"
+  },
+  {
+    "pattern": "^(?i)Wider walking\\s+([^,]+),\\s+pinned\\s+([^,]+),\\s+hit\\s+(.+)$",
+    "replace": "散布倍率：移動 $1、壓制 $2、受擊 $3"
+  },
+  {
+    "pattern": "^(?i)Crouched\\s+(\\d+%)\\s+at\\s+(\\d+),\\s+(\\d+%)\\s+at\\s+(\\d+),\\s+(\\d+%)\\s+at\\s+(\\d+\\s*m)$",
+    "replace": "蹲姿命中：$2 公尺 $1、$4 公尺 $3、$6 $5"
+  },
+  {
+    "pattern": "^(?i)Down again:\\s+([^,]+),\\s+then\\s+([^;]+);\\s+up at\\s+([^,]+),\\s+then\\s+(.+)$",
+    "replace": "再次倒地失血：$1、隨後 $2；救起血量：$3、隨後 $4"
+  },
+  {
+    "pattern": "^(?i)A rifle round into him down takes\\s+(.+)\\s+off$",
+    "replace": "倒地時再中步槍彈將縮短 $1 失血時間"
+  },
+  {
+    "pattern": "^(?i)A medic has him up in\\s+([^,]+),\\s+anyone else\\s+(.+)$",
+    "replace": "醫護兵 $1 可救起，其他士兵需 $2"
+  },
+  {
+    "pattern": "^(?i)(\\d+)\\s+inside\\s+([^,]+),\\s+nothing past\\s+([^,]+),\\s+thrown\\s+(.+)$",
+    "replace": "$2 內傷害 $1，超過 $3 無傷害，投擲距離 $4"
+  },
+  {
+    "pattern": "^(?i)([A-Z0-9]+)\\s+in\\s+(\\d+)\\s+XP:\\s+hits\\s+([^,]+),\\s+reload\\s+(.+)$",
+    "replace": "再獲得 $2 經驗升至 $1：命中 $3、裝填 $4"
+  },
+  {
+    "pattern": "^(?i)([A-Z0-9]+)\\s+in\\s+(\\d+)\\s+XP:\\s+(.+)$",
+    "replace": "再獲得 $2 經驗升至 $1：$3"
+  }
+]

@@ -1,0 +1,29 @@
+# Runtime dump & scan artifacts (dev-only)
+untranslated.json
+untranslated_context.json
+*_dump.json
+*_sample.json
+dossier_live_dump.json
+tutorial_text_dump.json
+match_ui_dump.json
+rts_catalog_dump.json
+ui_text_tables_dump.json
+
+# Build & release outputs
+dist/
+release/
+*.zip
+
+# Optional user-installed custom fonts (keep README.txt)
+fonts/*.ttf
+fonts/*.otf
+fonts/*.ttc
+fonts/*.woff
+fonts/*.woff2
+
+# OS / Editor / Python
+.DS_Store
+Thumbs.db
+*.tmp
+__pycache__/
+*.pyc

@@ -1,0 +1,78 @@
+name: Build & Publish Clean Release
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-main
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build and verify clean localization package
+        id: build
+        run: python scripts/build_release.py
+
+      - name: Publish clean release to GitHub Releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.build.outputs.version }}
+          ZIP_PATH: ${{ steps.build.outputs.zip_path }}
+          ZIP_NAME: ${{ steps.build.outputs.zip_name }}
+          TR_COUNT: ${{ steps.build.outputs.tr_count }}
+          PAT_COUNT: ${{ steps.build.outputs.pat_count }}
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          TAG="v${VERSION}"
+          SHORT_SHA="${COMMIT_SHA:0:7}"
+          NOTES=$(cat <<EOF
+          ## Defilade 繁體中文（台灣用語）本地化模組 ${TAG}
+
+          本版本由 GitHub Actions 自動從 \`main\`（\`${SHORT_SHA}\`）打包，為**純漢化發布版**（已移除所有開發用文本掃描與 UI 匯出功能，零寫檔操作）。
+
+          - 詞條數量：**${TR_COUNT}** 筆
+          - 動態樣板：**${PAT_COUNT}** 條
+          - 壓縮檔：\`${ZIP_NAME}\`
+
+          ### 安裝方式
+          1. 下載下方 \`${ZIP_NAME}\`
+          2. 解壓縮至 Defilade 遊戲根目錄（與 \`Defilade.exe\` 同層），確認路徑為 \`mods/zh_tw_localization/mod.json\`
+          3. 透過 Steam 啟動遊戲即可套用繁體中文（遊戲內按 \`F9\` 調整字型與開關，\`F7\` 熱重載）
+          EOF
+          )
+
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            echo "Updating existing release ${TAG}..."
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git tag -fa "${TAG}" -m "Release ${TAG} (${SHORT_SHA})"
+            git push origin "refs/tags/${TAG}" --force
+            gh release upload "${TAG}" "${ZIP_PATH}" --clobber
+            gh release edit "${TAG}" \
+              --title "Defilade 繁體中文（台灣）本地化 ${TAG}" \
+              --notes "${NOTES}" \
+              --latest
+          else
+            echo "Creating new release ${TAG}..."
+            gh release create "${TAG}" "${ZIP_PATH}" \
+              --target "${COMMIT_SHA}" \
+              --title "Defilade 繁體中文（台灣）本地化 ${TAG}" \
+              --notes "${NOTES}" \
+              --latest
+          fi
