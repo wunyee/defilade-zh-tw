@@ -25,7 +25,7 @@
 ## 安裝方式（Installation）
 
 1. 先安裝前置模組 **[DefiladeSE](https://www.nexusmods.com/defilade/mods/3)**（可透過 Vortex 或手動解壓至遊戲根目錄）。
-2. 前往 [Releases](https://github.com/wunyee/defilade-zh-tw/releases/latest) 下載最新的 `defilade-zh-tw-localization-v1.0.0.zip`。
+2. 前往 [Releases](https://github.com/wunyee/defilade-zh-tw/releases/latest) 下載最新的 `defilade-zh-tw-localization-v*.zip`。
 3. 將壓縮檔直接解壓縮至 **Defilade 遊戲根目錄**（例如 `C:\Program Files (x86)\Steam\steamapps\common\Defilade Demo\`），確認路徑結構如下：
    ```text
    Defilade Demo/
