@@ -87,6 +87,7 @@ def strip_dev_features(src: str) -> str:
         r"^var _dossier_scripts_dumped\b.*$",
         r"^var _dossier_squad_dumped\b.*$",
         r"^var _dossier_roll_dumped\b.*$",
+        r"^var _dossier_card_dumped\b.*$",
         r"^var _dossier_dump_cache\b.*$",
         r"^var _rx_has_latin\b.*$",
         r"^var _rx_path_or_log\b.*$",
@@ -163,6 +164,7 @@ def strip_dev_features(src: str) -> str:
         "\t_dossier_scripts_dumped = false\n",
         "\t_dossier_squad_dumped = false\n",
         "\t_dossier_roll_dumped = false\n",
+        "\t_dossier_card_dumped = false\n",
         "\t_dossier_dump_cache.clear()\n",
         "\t_prune_translated_from_untranslated()\n",
     ]:

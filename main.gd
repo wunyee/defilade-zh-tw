@@ -75,8 +75,10 @@ var _tutorial_dumped: bool = false
 var _dossier_scripts_dumped: bool = false
 var _dossier_squad_dumped: bool = false
 var _dossier_roll_dumped: bool = false
+var _dossier_card_dumped: bool = false
 var _dossier_dump_cache: Dictionary = {}
 var _town_banner_fit_zero_args: int = -1
+var _trench_note_argc: int = -1
 
 var _rx_has_latin: RegEx = null
 var _rx_has_cjk: RegEx = null
@@ -324,6 +326,7 @@ func _hot_reload() -> void:
 	_dossier_scripts_dumped = false
 	_dossier_squad_dumped = false
 	_dossier_roll_dumped = false
+	_dossier_card_dumped = false
 	_dossier_dump_cache.clear()
 	_init_cjk_font()
 	_patch_global_fonts()
@@ -973,27 +976,9 @@ func _process_custom_game_node(node: Node, dump_only: bool, skip_dump: bool) -> 
 	var sp := scr.resource_path
 	if "town_banner.gd" in sp:
 		_hot_nodes[node.get_instance_id()] = { "node": node, "skip_dump": skip_dump }
-		var changed := false
-		for prop in ["_title", "_sub", "_big", "_big_sub", "_event", "_right"]:
-			var cur = node.get(prop)
-			if cur is String and cur != "":
-				if _apply_prop_translation(node, prop, cur, func(v): node.set(prop, v), dump_only, skip_dump):
-					changed = true
-		if changed and node is CanvasItem:
-			if _town_banner_fit_zero_args == -1:
-				_town_banner_fit_zero_args = 0
-				for m in scr.get_script_method_list():
-					if m is Dictionary:
-						var md: Dictionary = m as Dictionary
-						if str(md.get("name", "")) == "_fit":
-							var args_v: Variant = md.get("args")
-							if args_v is Array and (args_v as Array).is_empty():
-								_town_banner_fit_zero_args = 1
-							break
-			if _town_banner_fit_zero_args == 1:
-				node.call("_fit")
-			var ci := node as CanvasItem
-			ci.queue_redraw()
+		_patch_control_fonts(node)
+		_patch_object_fonts(node)
+		_sync_single_dossier_overlay(node, "_ZhTwTownOverlay", _draw_town_banner_overlay, dump_only, false)
 	elif "radio_chip.gd" in sp:
 		_hot_nodes[node.get_instance_id()] = { "node": node, "skip_dump": skip_dump }
 		var changed := false
@@ -1031,6 +1016,8 @@ func _process_custom_game_node(node: Node, dump_only: bool, skip_dump: bool) -> 
 		_process_coach(node, dump_only, skip_dump)
 	elif "dossier.gd" in sp:
 		_process_dossier(node, dump_only, skip_dump)
+	elif "trench_bar.gd" in sp:
+		_process_trench_bar(node, dump_only, skip_dump)
 	elif "first_battle.gd" in sp:
 		if not _tutorial_dumped:
 			_dump_tutorial_texts(node)
@@ -1662,6 +1649,40 @@ func _sync_dossier_overlays(dossier_node: Node, dump_only: bool) -> void:
 	_sync_single_dossier_overlay(dossier_node.get("_pips"), "_ZhTwPipsOverlay", _draw_dossier_pips_overlay, dump_only, true)
 	_sync_single_dossier_overlay(dossier_node.get("_orders"), "_ZhTwOrdersOverlay", _draw_dossier_orders_overlay, dump_only, true)
 	_sync_single_dossier_overlay(dossier_node.get("_tab"), "_ZhTwTabOverlay", _draw_dossier_tab_overlay, dump_only, true)
+	_sync_dossier_card_overlay(dossier_node.get("_card"), dump_only)
+
+func _sync_dossier_card_overlay(card_v: Variant, dump_only: bool) -> void:
+	if not (card_v is Control) or not is_instance_valid(card_v):
+		return
+	var card: Control = card_v as Control
+	var face_v: Variant = card.get("_face")
+	if not (face_v is Control) or not is_instance_valid(face_v):
+		return
+	var face: Control = face_v as Control
+	var ov: Control = face.get_node_or_null("_ZhTwCardFaceOverlay") as Control
+	var vm_v: Variant = card.get("vm")
+	var has_vm: bool = (vm_v is Dictionary and not (vm_v as Dictionary).is_empty())
+	var show_ov: bool = (not dump_only) and card.is_visible_in_tree() and has_vm
+	if not show_ov:
+		if face.self_modulate.a < 0.99:
+			face.self_modulate = Color(1, 1, 1, 1)
+		if ov != null:
+			ov.visible = false
+		return
+	if face.self_modulate.a > 0.01:
+		face.self_modulate = Color(1, 1, 1, 0)
+	if ov == null:
+		ov = Control.new()
+		ov.name = "_ZhTwCardFaceOverlay"
+		ov.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		ov.clip_contents = false
+		ov.z_index = 2
+		face.add_child(ov)
+		ov.draw.connect(_draw_dossier_card_face_overlay.bind(ov, card))
+	ov.visible = true
+	ov.position = Vector2.ZERO
+	ov.size = face.size if face.size.x > 10.0 else card.size
+	ov.queue_redraw()
 
 func _sync_single_dossier_overlay(ctrl_v: Variant, ov_name: String, draw_fn: Callable, dump_only: bool, clip: bool) -> void:
 	if not (ctrl_v is Control) or not is_instance_valid(ctrl_v):
@@ -2237,6 +2258,509 @@ func _draw_dossier_tab_overlay(overlay: Control, tab: Control) -> void:
 	var txt_r: Rect2 = Rect2(28.0, 0.0, maxf(24.0, tab.size.x - 32.0), tab.size.y)
 	_draw_centered_zh(overlay, txt_r, "兵力 %d" % cnt, 12, col, Color(0, 0, 0, 0))
 
+func _draw_right_zh(overlay: Control, right_x: float, y: float, h: float, txt: String, fsize: int, col: Color) -> float:
+	var tsize: Vector2 = _cjk_font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize)
+	var ascent: float = _cjk_font.get_ascent(fsize)
+	var tx: float = right_x - tsize.x
+	var ty: float = y + (h - tsize.y) * 0.5 + ascent
+	overlay.draw_string(_cjk_font, Vector2(tx, ty), txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize, col)
+	return tsize.x
+
+func _draw_toggle_pill(overlay: Control, right_x: float, cy: float, on: bool) -> void:
+	var pw: float = 24.0
+	var ph: float = 12.0
+	var r: Rect2 = Rect2(right_x - pw, cy - ph * 0.5, pw, ph)
+	var bg: Color = Color(0.55, 0.55, 0.60, 0.45) if on else Color(0.25, 0.25, 0.28, 0.45)
+	var bdr: Color = Color(0.88, 0.88, 0.92, 0.55) if on else Color(0.75, 0.75, 0.80, 0.30)
+	_draw_glass_box(overlay, r, bg, bdr, 6, 1)
+	var kx: float = (r.end.x - 6.0) if on else (r.position.x + 6.0)
+	var kcol: Color = Color(0.96, 0.96, 0.98, 0.98) if on else Color(0.72, 0.72, 0.76, 0.85)
+	overlay.draw_circle(Vector2(kx, cy), 4.0, kcol)
+
+func _draw_dossier_card_face_overlay(overlay: Control, card: Control) -> void:
+	if _cjk_font == null or card == null or not is_instance_valid(card):
+		return
+	var vm_v: Variant = card.get("vm")
+	if not (vm_v is Dictionary) or (vm_v as Dictionary).is_empty():
+		return
+	var vm: Dictionary = vm_v as Dictionary
+	var w: float = card.size.x
+	var mpos: Vector2 = card.get_local_mouse_position()
+
+	# Top-left diamond emblem
+	var dc: Vector2 = Vector2(24.0, 36.0)
+	var dpts: PackedVector2Array = PackedVector2Array([
+		Vector2(dc.x, dc.y - 5.5), Vector2(dc.x + 5.5, dc.y),
+		Vector2(dc.x, dc.y + 5.5), Vector2(dc.x - 5.5, dc.y),
+		Vector2(dc.x, dc.y - 5.5)
+	])
+	overlay.draw_polyline(dpts, Color(0.70, 0.70, 0.74, 0.65), 1.2, true)
+
+	# Kicker (role | squad)
+	var kicker_v: Variant = vm.get("kicker")
+	var kicker_parts: PackedStringArray = PackedStringArray()
+	if kicker_v is Array:
+		for kp in (kicker_v as Array):
+			var ks: String = str(kp).strip_edges()
+			if ks != "":
+				kicker_parts.append(_translate_text(ks))
+	if not kicker_parts.is_empty():
+		var k_txt: String = "  |  ".join(kicker_parts)
+		_draw_left_zh(overlay, Rect2(46.0, 12.0, w - 58.0, 14.0), k_txt, 10, Color(0.78, 0.78, 0.82, 0.90), Color(0, 0, 0, 0), 0.0)
+
+	# Soldier name (kept in original English)
+	var name_v: Variant = vm.get("name")
+	var nx: float = 46.0
+	if name_v is Array:
+		for seg in (name_v as Array):
+			if seg is Array and (seg as Array).size() >= 1:
+				var sa: Array = seg as Array
+				var seg_s: String = str(sa[0])
+				var is_bold: bool = bool(sa[1]) if sa.size() >= 2 else false
+				var ncol: Color = Color(0.98, 0.98, 0.99, 1.0) if is_bold else Color(0.84, 0.84, 0.88, 0.92)
+				var nsz: Vector2 = _cjk_font.get_string_size(seg_s, HORIZONTAL_ALIGNMENT_LEFT, -1, 18)
+				var nasc: float = _cjk_font.get_ascent(18)
+				overlay.draw_string(_cjk_font, Vector2(nx, 27.0 + nasc), seg_s, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, ncol)
+				nx += nsz.x + 7.0
+	elif name_v is String and str(name_v) != "":
+		_draw_left_zh(overlay, Rect2(46.0, 26.0, w - 60.0, 22.0), str(name_v), 18, Color(0.98, 0.98, 0.99, 1.0), Color(0, 0, 0, 0), 0.0)
+
+	# Rank + XP
+	var rank_s: String = _translate_text(str(vm.get("rank", "")))
+	var xp_s: String = _translate_text(str(vm.get("xp", "")))
+	var rx_cur: float = 46.0
+	if rank_s != "":
+		var rsz: Vector2 = _cjk_font.get_string_size(rank_s, HORIZONTAL_ALIGNMENT_LEFT, -1, 10)
+		_draw_left_zh(overlay, Rect2(rx_cur, 50.0, rsz.x + 4.0, 14.0), rank_s, 10, Color(0.82, 0.82, 0.86, 0.92), Color(0, 0, 0, 0), 0.0)
+		rx_cur += rsz.x + 10.0
+	if xp_s != "":
+		_draw_left_zh(overlay, Rect2(rx_cur, 50.0, w - rx_cur - 12.0, 14.0), xp_s, 10, Color(0.70, 0.70, 0.75, 0.86), Color(0, 0, 0, 0), 0.0)
+
+	# Rank ladder (PVT / PFC / CPL / SGT / SSG)
+	var lad_v: Variant = vm.get("ladder")
+	if lad_v is Array and not (lad_v as Array).is_empty():
+		var lad: Array = lad_v as Array
+		var grade_i: int = int(vm.get("grade", 0))
+		var ly: float = 75.0
+		var x0: float = 18.0
+		var x1: float = w - 18.0
+		overlay.draw_line(Vector2(x0, ly), Vector2(x1, ly), Color(1.0, 1.0, 1.0, 0.22), 1.0)
+		var count_l: int = lad.size()
+		for i in range(count_l):
+			var lx: float = lerpf(x0, x1, float(i) / float(maxi(1, count_l - 1)))
+			var is_cur: bool = (i <= grade_i)
+			var dr: float = 4.2 if i == grade_i else 3.2
+			var dp: PackedVector2Array = PackedVector2Array([
+				Vector2(lx, ly - dr), Vector2(lx + dr, ly),
+				Vector2(lx, ly + dr), Vector2(lx - dr, ly)
+			])
+			if is_cur:
+				overlay.draw_colored_polygon(dp, Color(0.96, 0.96, 0.98, 0.98))
+			else:
+				overlay.draw_colored_polygon(dp, Color(0.08, 0.08, 0.10, 0.85))
+				var dpl: PackedVector2Array = PackedVector2Array([dp[0], dp[1], dp[2], dp[3], dp[0]])
+				overlay.draw_polyline(dpl, Color(0.76, 0.76, 0.80, 0.65), 1.1, true)
+			var lbl: String = str(lad[i])
+			var lcol: Color = Color(0.95, 0.95, 0.97, 0.96) if is_cur else Color(0.68, 0.68, 0.72, 0.78)
+			var lr: Rect2 = Rect2(lx - 20.0, ly + 7.0, 40.0, 14.0)
+			if i == 0:
+				_draw_left_zh(overlay, Rect2(14.0, ly + 7.0, 40.0, 14.0), lbl, 10, lcol, Color(0, 0, 0, 0), 0.0)
+			elif i == count_l - 1:
+				_draw_right_zh(overlay, w - 14.0, ly + 7.0, 14.0, lbl, 10, lcol)
+			else:
+				_draw_centered_zh(overlay, lr, lbl, 10, lcol, Color(0, 0, 0, 0))
+
+	# Stats (left: kills / downs) & Temper (right)
+	var stats_v: Variant = vm.get("stats")
+	if stats_v is Array:
+		var sx: float = 16.0
+		for st_item in (stats_v as Array):
+			if st_item is Array and (st_item as Array).size() >= 2:
+				var sa: Array = st_item as Array
+				var val_s: String = str(sa[0])
+				var lbl_s: String = _translate_text(str(sa[1]))
+				_draw_left_zh(overlay, Rect2(sx, 102.0, 68.0, 22.0), val_s, 18, Color(0.96, 0.96, 0.98, 0.98), Color(0, 0, 0, 0), 0.0)
+				_draw_left_zh(overlay, Rect2(sx, 124.0, 68.0, 14.0), lbl_s, 10, Color(0.70, 0.70, 0.75, 0.85), Color(0, 0, 0, 0), 0.0)
+				sx += 68.0
+
+	var temper_s: String = _translate_text(str(vm.get("temper", "")))
+	if temper_s != "":
+		_draw_right_zh(overlay, w - 16.0, 108.0, 16.0, temper_s, 12, Color(0.95, 0.95, 0.97, 0.96))
+		_draw_right_zh(overlay, w - 16.0, 124.0, 14.0, "心態", 10, Color(0.70, 0.70, 0.75, 0.85))
+
+	# Deeds (if any)
+	var deeds_v: Variant = vm.get("deeds")
+	if deeds_v is Array and not (deeds_v as Array).is_empty():
+		var dy: float = float(card.call("_deeds_top")) if card.has_method("_deeds_top") else 146.0
+		for d_el in (deeds_v as Array):
+			var ds: String = _translate_text(str(d_el))
+			if ds != "":
+				_draw_left_zh(overlay, Rect2(16.0, dy, w - 32.0, 14.0), ds, 10, Color(0.88, 0.80, 0.56, 0.92), Color(0, 0, 0, 0), 0.0)
+				dy += 14.0
+
+	# Ammo bar pips + ammo word + rounds
+	var ammo_base: float = float(card.call("_ammo_base")) if card.has_method("_ammo_base") else 160.0
+	var ammo_v: Variant = vm.get("ammo")
+	if ammo_v is Dictionary and not (ammo_v as Dictionary).is_empty():
+		var ad: Dictionary = ammo_v as Dictionary
+		var n_pips: int = clampi(int(ad.get("n", 0)), 0, 16)
+		var full_pips: int = int(ad.get("full", 0))
+		var band_i: int = int(ad.get("band", 0))
+		var near_b: bool = bool(ad.get("near", false))
+		var rounds_n: int = int(ad.get("rounds", 0))
+		var aw_s: String = _translate_text(str(ad.get("word", "")))
+		var pip_y: float = ammo_base - 14.0
+		var px_cur: float = 16.0
+		var pip_w: float = 4.5 if n_pips <= 12 else 3.5
+		var pip_gap: float = 2.5 if n_pips <= 12 else 2.0
+		for pi in range(n_pips):
+			var pr: Rect2 = Rect2(px_cur, pip_y, pip_w, 12.0)
+			if pi < full_pips:
+				var pcol: Color = Color(0.94, 0.94, 0.96, 0.96) if band_i < 3 else Color(0.92, 0.56, 0.36, 0.96)
+				overlay.draw_rect(pr, pcol, true)
+			else:
+				overlay.draw_rect(pr, Color(1.0, 1.0, 1.0, 0.16), true)
+			px_cur += pip_w + pip_gap
+		if aw_s != "":
+			var aw_col: Color = Color(0.92, 0.82, 0.52, 0.96) if near_b else (Color(0.92, 0.50, 0.45, 0.96) if band_i >= 4 else Color(0.82, 0.82, 0.86, 0.90))
+			_draw_left_zh(overlay, Rect2(px_cur + 6.0, pip_y - 1.0, 100.0, 15.0), aw_s, 10, aw_col, Color(0, 0, 0, 0), 0.0)
+		var unit_w: float = _draw_right_zh(overlay, w - 16.0, pip_y, 14.0, "發", 10, Color(0.72, 0.72, 0.76, 0.88))
+		_draw_right_zh(overlay, w - 16.0 - unit_w - 4.0, pip_y - 1.0, 15.0, str(rounds_n), 12, Color(0.95, 0.95, 0.97, 0.98))
+
+	# Status dot + word + STATS / WATCH buttons
+	var status_base: float = float(card.call("_status_base")) if card.has_method("_status_base") else 182.0
+	var sy: float = status_base - 13.0
+	var tone_i: int = int(vm.get("tone", 0))
+	var dot_col: Color = Color(0.38, 0.84, 0.54, 1.0) if tone_i == 0 else (Color(0.94, 0.76, 0.36, 1.0) if tone_i == 1 else Color(0.92, 0.38, 0.36, 1.0))
+	overlay.draw_circle(Vector2(20.0, sy + 7.0), 3.6, dot_col)
+	var word_s: String = _translate_text(str(vm.get("word", "")))
+	if word_s != "":
+		_draw_left_zh(overlay, Rect2(30.0, sy, 132.0, 15.0), word_s, 11, Color(0.88, 0.88, 0.92, 0.95), Color(0, 0, 0, 0), 0.0)
+
+	var stats_btn_v: Variant = card.get("_stats_btn")
+	if stats_btn_v is Rect2 and (stats_btn_v as Rect2).size.x > 4.0:
+		var sbr: Rect2 = stats_btn_v
+		var s_open: bool = bool(vm.get("sheet_open", false))
+		var s_hov: bool = sbr.has_point(mpos)
+		var scol: Color = Color(0.96, 0.86, 0.56, 1.0) if s_open else (Color(0.98, 0.98, 1.0, 1.0) if s_hov else Color(0.84, 0.84, 0.88, 0.92))
+		var bx: float = sbr.position.x + 6.0
+		var by: float = sbr.get_center().y + 4.0
+		overlay.draw_rect(Rect2(bx, by - 4.0, 2.0, 4.0), scol, true)
+		overlay.draw_rect(Rect2(bx + 4.0, by - 7.0, 2.0, 7.0), scol, true)
+		overlay.draw_rect(Rect2(bx + 8.0, by - 10.0, 2.0, 10.0), scol, true)
+		_draw_left_zh(overlay, Rect2(bx + 14.0, sbr.position.y, sbr.size.x - 18.0, sbr.size.y), "詳情", 11, scol, Color(0, 0, 0, 0), 0.0)
+		if s_open or s_hov:
+			overlay.draw_line(Vector2(bx + 14.0, sbr.end.y - 3.0), Vector2(sbr.end.x - 6.0, sbr.end.y - 3.0), scol, 1.2)
+
+	var watch_v: Variant = card.get("_watch")
+	if watch_v is Rect2 and (watch_v as Rect2).size.x > 4.0:
+		var wr: Rect2 = watch_v
+		var is_w: bool = bool(vm.get("watching", false))
+		var w_hov: bool = wr.has_point(mpos)
+		var wcol: Color = Color(0.96, 0.86, 0.56, 1.0) if is_w else (Color(0.98, 0.98, 1.0, 1.0) if w_hov else Color(0.84, 0.84, 0.88, 0.92))
+		var ex: float = wr.position.x + 11.0
+		var ey: float = wr.get_center().y
+		overlay.draw_arc(Vector2(ex, ey + 2.5), 6.5, PI * 1.18, PI * 1.82, 10, wcol, 1.3, true)
+		overlay.draw_arc(Vector2(ex, ey - 2.5), 6.5, PI * 0.18, PI * 0.82, 10, wcol, 1.3, true)
+		overlay.draw_circle(Vector2(ex, ey), 2.0, wcol)
+		_draw_left_zh(overlay, Rect2(ex + 10.0, wr.position.y, wr.size.x - 20.0, wr.size.y), "追蹤中" if is_w else "觀察", 11, wcol, Color(0, 0, 0, 0), 0.0)
+
+	# Bottom ammo chips (AUTO RE-ARM / PRESERVE AMMO)
+	var chips_v: Variant = card.get("_chips")
+	var orders_d: Dictionary = vm.get("orders") as Dictionary if vm.get("orders") is Dictionary else {}
+	if chips_v is Array:
+		var chips: Array = chips_v as Array
+		var chip_labels: Array[String] = ["自動補彈", "節約彈藥"]
+		var chip_states: Array[bool] = [bool(orders_d.get("auto", false)), bool(orders_d.get("save", false))]
+		for ci in range(mini(chips.size(), 2)):
+			if not (chips[ci] is Rect2):
+				continue
+			var cr: Rect2 = chips[ci]
+			var is_on: bool = chip_states[ci]
+			var is_chov: bool = cr.has_point(mpos)
+			var cbg: Color = Color(0.14, 0.14, 0.16, 0.52) if is_chov else Color(0.06, 0.06, 0.07, 0.42)
+			var cbdr: Color = Color(0.85, 0.85, 0.90, 0.36) if is_chov else Color(1.0, 1.0, 1.0, 0.16)
+			var ccol: Color = Color(0.95, 0.95, 0.97, 0.96) if is_on else Color(0.72, 0.72, 0.76, 0.88)
+			_draw_glass_box(overlay, cr, cbg, cbdr, 5, 1)
+			_draw_left_zh(overlay, Rect2(cr.position.x + 8.0, cr.position.y, cr.size.x - 40.0, cr.size.y), chip_labels[ci], 11, ccol, Color(0, 0, 0, 0), 0.0)
+			_draw_toggle_pill(overlay, cr.end.x - 8.0, cr.get_center().y, is_on)
+
+	# Special unit action buttons (ATGM / Recon / Scope) if present
+	for sp_pair in [["_atgm_btn", "部署飛彈"], ["_recon_btn", "偵察無人機"], ["_scope_btn", "望遠鏡"]]:
+		var sp_v: Variant = card.get(str(sp_pair[0]))
+		if sp_v is Rect2 and (sp_v as Rect2).size.x > 6.0 and (sp_v as Rect2).size.y > 6.0:
+			var spr: Rect2 = sp_v
+			var is_shov: bool = spr.has_point(mpos)
+			_draw_glass_box(overlay, spr, Color(0.18, 0.18, 0.20, 0.52) if is_shov else Color(0.06, 0.06, 0.07, 0.44), Color(1.0, 1.0, 1.0, 0.22), 5, 1)
+			_draw_centered_zh(overlay, spr, str(sp_pair[1]), 11, Color(0.94, 0.94, 0.96, 0.96), Color(0, 0, 0, 0))
+
+func _draw_town_banner_overlay(overlay: Control, town: Control) -> void:
+	if _cjk_font == null or town == null or not is_instance_valid(town):
+		return
+	var clock_s: String = str(town.get("_clock")).strip_edges()
+	var title_raw: String = str(town.get("_title")).strip_edges()
+	var right_raw: String = str(town.get("_right")).strip_edges()
+	var event_raw: String = str(town.get("_event")).strip_edges()
+	var title_s: String = _translate_text(title_raw) if title_raw != "" else ""
+	var right_s: String = _translate_text(right_raw) if right_raw != "" else ""
+	var event_s: String = _translate_text(event_raw) if event_raw != "" else ""
+
+	var accent_v: Variant = town.get("_accent")
+	var accent: Color = accent_v as Color if accent_v is Color else Color(0.91, 0.78, 0.52, 1.0)
+	var right_col_v: Variant = town.get("_right_col")
+	var right_col: Color = right_col_v as Color if right_col_v is Color else Color(0.80, 0.82, 0.85, 0.95)
+	var event_col_v: Variant = town.get("_event_col")
+	var event_col: Color = event_col_v as Color if event_col_v is Color else accent
+	var filled: bool = bool(town.get("_filled"))
+
+	var fsz_clock: int = 14
+	var fsz_title: int = 13
+	var fsz_right: int = 13
+	var clock_w: float = _cjk_font.get_string_size(clock_s, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz_clock).x if clock_s != "" else 0.0
+	var title_w: float = _cjk_font.get_string_size(title_s, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz_title).x if title_s != "" else 0.0
+	var right_w: float = _cjk_font.get_string_size(right_s, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz_right).x if right_s != "" else 0.0
+
+	var pad_x: float = 16.0
+	var total_w: float = pad_x * 2.0
+	if clock_w > 0.0:
+		total_w += clock_w + 18.0
+	if title_w > 0.0:
+		total_w += 18.0 + title_w
+	if right_w > 0.0:
+		total_w += 14.0 + right_w
+	total_w = maxf(total_w, 120.0)
+
+	var ph: float = clampf(town.size.y, 26.0, 34.0)
+	var px: float = (town.size.x - total_w) * 0.5
+	var pill_r: Rect2 = Rect2(px, 0.0, total_w, ph)
+	_draw_glass_box(overlay, pill_r, Color(0.08, 0.08, 0.09, 0.56), Color(1.0, 1.0, 1.0, 0.18), int(ph * 0.5), 1)
+
+	var x: float = px + pad_x
+	var cy: float = ph * 0.5
+	if clock_w > 0.0:
+		_draw_left_zh(overlay, Rect2(x, 0.0, clock_w + 4.0, ph), clock_s, fsz_clock, Color(0.95, 0.95, 0.97, 0.98), Color(0, 0, 0, 0), 0.0)
+		x += clock_w + 9.0
+		overlay.draw_line(Vector2(x, 6.0), Vector2(x, ph - 6.0), Color(1.0, 1.0, 1.0, 0.24), 1.0)
+		x += 9.0
+
+	if title_w > 0.0:
+		# Flag pole + pennant
+		var pole_x: float = x + 2.0
+		overlay.draw_line(Vector2(pole_x, cy - 6.5), Vector2(pole_x, cy + 7.0), Color(0.85, 0.85, 0.88, 0.92), 1.4, true)
+		var fpts: PackedVector2Array = PackedVector2Array([
+			Vector2(pole_x + 0.5, cy - 6.5),
+			Vector2(pole_x + 11.0, cy - 2.5),
+			Vector2(pole_x + 0.5, cy + 1.0)
+		])
+		if filled:
+			overlay.draw_colored_polygon(fpts, accent)
+		else:
+			var fpl: PackedVector2Array = PackedVector2Array([fpts[0], fpts[1], fpts[2], fpts[0]])
+			overlay.draw_polyline(fpl, accent, 1.4, true)
+		x += 18.0
+		_draw_left_zh(overlay, Rect2(x, 0.0, title_w + 4.0, ph), title_s, fsz_title, Color(0.94, 0.94, 0.96, 0.96), Color(0, 0, 0, 0), 0.0)
+		x += title_w
+
+	if right_w > 0.0:
+		x += 14.0
+		_draw_left_zh(overlay, Rect2(x, 0.0, right_w + 4.0, ph), right_s, fsz_right, right_col, Color(0, 0, 0, 0), 0.0)
+
+	if event_s != "":
+		var esz: Vector2 = _cjk_font.get_string_size(event_s, HORIZONTAL_ALIGNMENT_LEFT, -1, 12)
+		var ew: float = esz.x + 24.0
+		var er: Rect2 = Rect2((town.size.x - ew) * 0.5, ph + 5.0, ew, 24.0)
+		_draw_glass_box(overlay, er, Color(0.08, 0.08, 0.09, 0.68), Color(event_col.r, event_col.g, event_col.b, 0.45), 12, 1)
+		_draw_centered_zh(overlay, er, event_s, 12, event_col, Color(0, 0, 0, 0))
+
+func _process_trench_bar(node: Node, dump_only: bool, skip_dump: bool) -> void:
+	_hot_nodes[node.get_instance_id()] = { "node": node, "skip_dump": skip_dump }
+	_patch_control_fonts(node)
+	_patch_object_fonts(node)
+	if _trench_note_argc == -1:
+		_trench_note_argc = -2
+		var scr: Script = node.get_script()
+		if scr != null:
+			for m in scr.get_script_method_list():
+				if m is Dictionary:
+					var md: Dictionary = m as Dictionary
+					if str(md.get("name", "")) == "_note":
+						var args_v: Variant = md.get("args")
+						if args_v is Array:
+							_trench_note_argc = (args_v as Array).size()
+						break
+	_sync_single_dossier_overlay(node, "_ZhTwTrenchOverlay", _draw_trench_bar_overlay, dump_only, false)
+
+func _draw_trench_style_glyph(overlay: Control, col_idx: int, rect: Rect2, col: Color, lw: float) -> void:
+	var cx: float = rect.get_center().x
+	var cy: float = rect.position.y + rect.size.y * 0.38
+	var hw: float = minf(28.0, rect.size.x * 0.36)
+	var hh: float = 7.5
+	if col_idx == 0:
+		# ZIG-ZAG
+		var pts: PackedVector2Array = PackedVector2Array([
+			Vector2(cx - hw, cy + hh), Vector2(cx - hw * 0.62, cy + hh),
+			Vector2(cx - hw * 0.42, cy - hh), Vector2(cx + hw * 0.22, cy - hh),
+			Vector2(cx + hw * 0.42, cy + hh), Vector2(cx + hw * 0.80, cy + hh),
+			Vector2(cx + hw, cy - hh)
+		])
+		overlay.draw_polyline(pts, col, lw, true)
+	elif col_idx == 1:
+		# SAWTOOTH
+		var pts: PackedVector2Array = PackedVector2Array([
+			Vector2(cx - hw, cy + hh), Vector2(cx - hw * 0.5, cy - hh),
+			Vector2(cx, cy + hh), Vector2(cx + hw * 0.5, cy - hh),
+			Vector2(cx + hw, cy + hh)
+		])
+		overlay.draw_polyline(pts, col, lw, true)
+	elif col_idx == 2:
+		# SQUARE
+		var pts: PackedVector2Array = PackedVector2Array([
+			Vector2(cx - hw, cy + hh), Vector2(cx - hw * 0.62, cy + hh),
+			Vector2(cx - hw * 0.62, cy - hh), Vector2(cx - hw * 0.14, cy - hh),
+			Vector2(cx - hw * 0.14, cy + hh), Vector2(cx + hw * 0.14, cy + hh),
+			Vector2(cx + hw * 0.14, cy - hh), Vector2(cx + hw * 0.62, cy - hh),
+			Vector2(cx + hw * 0.62, cy + hh), Vector2(cx + hw, cy + hh)
+		])
+		overlay.draw_polyline(pts, col, lw, true)
+	elif col_idx == 3:
+		# SNAKE (sine wave)
+		var pts: PackedVector2Array = PackedVector2Array()
+		for i in range(17):
+			var t: float = float(i) / 16.0
+			var px: float = lerpf(cx - hw, cx + hw, t)
+			var py: float = cy - sin(t * TAU * 1.25) * hh
+			pts.append(Vector2(px, py))
+		overlay.draw_polyline(pts, col, lw, true)
+	elif col_idx == 4:
+		# BAYS
+		var pts: PackedVector2Array = PackedVector2Array([
+			Vector2(cx - hw, cy + hh), Vector2(cx - hw * 0.62, cy + hh),
+			Vector2(cx - hw * 0.48, cy - hh), Vector2(cx - hw * 0.16, cy - hh),
+			Vector2(cx - hw * 0.04, cy + hh), Vector2(cx + hw * 0.24, cy + hh),
+			Vector2(cx + hw * 0.36, cy - hh), Vector2(cx + hw * 0.68, cy - hh),
+			Vector2(cx + hw * 0.80, cy + hh), Vector2(cx + hw, cy + hh)
+		])
+		overlay.draw_polyline(pts, col, lw, true)
+	elif col_idx == 5:
+		# AS DRAWN (free curve)
+		var pts: PackedVector2Array = PackedVector2Array()
+		for i in range(17):
+			var t: float = float(i) / 16.0
+			var px: float = lerpf(cx - hw, cx + hw, t)
+			var py: float = cy - sin(t * PI * 1.8 + 0.4) * (hh * 0.85) + (t - 0.5) * 4.0
+			pts.append(Vector2(px, py))
+		overlay.draw_polyline(pts, col, lw, true)
+	elif col_idx == 6:
+		# STRAIGHT
+		overlay.draw_line(Vector2(cx - hw, cy), Vector2(cx + hw, cy), col, lw, true)
+	else:
+		# RING
+		overlay.draw_arc(Vector2(cx, cy), 11.0, 0.0, TAU, 24, col, lw, true)
+
+func _draw_trench_bar_overlay(overlay: Control, bar: Control) -> void:
+	if _cjk_font == null or bar == null or not is_instance_valid(bar):
+		return
+	_draw_glass_box(overlay, Rect2(Vector2.ZERO, bar.size), Color(0.08, 0.08, 0.09, 0.56), Color(1.0, 1.0, 1.0, 0.18), 6, 1)
+
+	var cmd_v: Variant = bar.get("cmd")
+	var active_style: int = 0
+	var active_kind: int = 0
+	if cmd_v is Object and is_instance_valid(cmd_v):
+		var cmd_obj: Object = cmd_v as Object
+		active_style = int(cmd_obj.get("_brush_style"))
+		active_kind = int(cmd_obj.get("_brush_kind"))
+	var mpos: Vector2 = bar.get_local_mouse_position()
+
+	# Visual order matches TrenchBar columns 0..7 -> command.gd BRUSH_STYLE_NAME IDs
+	var col_to_style: Array[int] = [0, 4, 5, 1, 2, 3, 6, 7]
+	var style_labels: Array[String] = ["之字形", "鋸齒形", "方形齒", "蛇形", "掩體灣", "手繪", "直線", "環形"]
+	var divider_y: float = bar.size.y * 0.62
+	for ci in range(8):
+		var rv: Variant = bar.call("_cell_rect", ci)
+		if not (rv is Rect2):
+			continue
+		var r: Rect2 = rv
+		divider_y = maxf(divider_y, r.end.y + 4.0)
+		var is_sel: bool = (col_to_style[ci] == active_style)
+		var is_hov: bool = r.has_point(mpos)
+		if is_hov and not is_sel:
+			overlay.draw_rect(r, Color(1.0, 1.0, 1.0, 0.08), true)
+		var col: Color = Color(0.97, 0.97, 0.98, 1.0) if is_sel else (Color(0.90, 0.90, 0.93, 0.95) if is_hov else Color(0.72, 0.72, 0.76, 0.85))
+		_draw_trench_style_glyph(overlay, ci, r, col, 2.2 if is_sel else 1.5)
+		var lbl_r: Rect2 = Rect2(r.position.x, r.position.y + r.size.y * 0.60, r.size.x, r.size.y * 0.36)
+		_draw_centered_zh(overlay, lbl_r, style_labels[ci], 11, col, Color(0, 0, 0, 0))
+		if is_sel:
+			overlay.draw_line(Vector2(r.position.x + 8.0, r.end.y - 1.0), Vector2(r.end.x - 8.0, r.end.y - 1.0), Color(0.97, 0.97, 0.98, 0.95), 2.0)
+
+	overlay.draw_line(Vector2(14.0, divider_y), Vector2(bar.size.x - 14.0, divider_y), Color(1.0, 1.0, 1.0, 0.14), 1.0)
+
+	# 5 trench kinds
+	var kind_labels: Array[String] = ["射擊壕", "交通壕", "迫近壕", "掩體坑", "掩蔽部"]
+	for ki in range(5):
+		var kv: Variant = bar.call("_kind_rect", ki)
+		if not (kv is Rect2):
+			continue
+		var kr: Rect2 = kv
+		var is_ksel: bool = (ki == active_kind)
+		var is_khov: bool = kr.has_point(mpos)
+		if is_khov:
+			overlay.draw_rect(kr, Color(1.0, 1.0, 1.0, 0.10), true)
+		var kcol: Color = Color(0.97, 0.97, 0.98, 1.0) if (is_ksel or is_khov) else Color(0.70, 0.70, 0.75, 0.85)
+		_draw_centered_zh(overlay, kr, kind_labels[ki], 11, kcol, Color(0, 0, 0, 0))
+		if is_ksel:
+			overlay.draw_line(Vector2(kr.position.x + 4.0, kr.end.y - 3.0), Vector2(kr.end.x - 4.0, kr.end.y - 3.0), Color(0.97, 0.97, 0.98, 0.95), 1.8)
+
+	# FACING + arrow
+	var fv: Variant = bar.call("_face_rect")
+	if fv is Rect2:
+		var fr: Rect2 = fv
+		var is_fhov: bool = fr.has_point(mpos)
+		if is_fhov:
+			overlay.draw_rect(fr, Color(1.0, 1.0, 1.0, 0.08), true)
+		var fcol: Color = Color(0.95, 0.95, 0.97, 1.0) if is_fhov else Color(0.75, 0.75, 0.80, 0.90)
+		var ftxt_r: Rect2 = Rect2(fr.position.x, fr.position.y, maxf(32.0, fr.size.x - 24.0), fr.size.y)
+		_draw_centered_zh(overlay, ftxt_r, "朝向", 11, fcol, Color(0, 0, 0, 0))
+		var arr_v: Variant = bar.get("_arrow")
+		var dir: Vector2 = (arr_v as Vector2).normalized() if (arr_v is Vector2 and (arr_v as Vector2).length() > 0.01) else Vector2(0.0, -1.0)
+		var ac: Vector2 = Vector2(fr.end.x - 13.0, fr.get_center().y)
+		var p0: Vector2 = ac - dir * 6.5
+		var p1: Vector2 = ac + dir * 6.5
+		var perp: Vector2 = Vector2(-dir.y, dir.x)
+		overlay.draw_line(p0, p1, fcol, 1.8, true)
+		overlay.draw_line(p1, p1 - dir * 4.5 + perp * 3.8, fcol, 1.6, true)
+		overlay.draw_line(p1, p1 - dir * 4.5 - perp * 3.8, fcol, 1.6, true)
+
+	# UNDO
+	var uv: Variant = bar.call("_undo_rect")
+	if uv is Rect2:
+		var ur: Rect2 = uv
+		var can_undo: bool = bool(bar.get("_can_undo"))
+		var is_uhov: bool = can_undo and ur.has_point(mpos)
+		if is_uhov:
+			overlay.draw_rect(ur, Color(1.0, 1.0, 1.0, 0.08), true)
+		var ucol: Color = Color(0.96, 0.96, 0.98, 1.0) if is_uhov else (Color(0.82, 0.82, 0.86, 0.92) if can_undo else Color(0.50, 0.50, 0.54, 0.62))
+		_draw_centered_zh(overlay, ur, "復原", 11, ucol, Color(0, 0, 0, 0))
+
+	# Floating hover tooltip above TrenchBar
+	var hov_key: String = str(bar.get("_hover"))
+	if hov_key != "":
+		var note_en: String = ""
+		if _trench_note_argc == 0:
+			note_en = str(bar.call("_note"))
+		elif _trench_note_argc == 1:
+			note_en = str(bar.call("_note", hov_key))
+		note_en = note_en.strip_edges()
+		if note_en != "":
+			var note_zh: String = _translate_text(note_en)
+			if note_zh == note_en:
+				_record_untranslated(note_en, bar, false)
+			var nsz: Vector2 = _cjk_font.get_string_size(note_zh, HORIZONTAL_ALIGNMENT_LEFT, -1, 12)
+			var nw: float = maxf(140.0, nsz.x + 28.0)
+			var nh: float = 26.0
+			var nr: Rect2 = Rect2((bar.size.x - nw) * 0.5, -34.0, nw, nh)
+			_draw_glass_box(overlay, nr, Color(0.08, 0.08, 0.09, 0.82), Color(1.0, 1.0, 1.0, 0.22), 5, 1)
+			_draw_centered_zh(overlay, nr, note_zh, 12, Color(0.96, 0.96, 0.96, 1.0), Color(0, 0, 0, 0))
+
 func _translate_dossier_sub(sub_v: Variant, props: Array, dump_only: bool, skip_dump: bool) -> void:
 	if not (sub_v is Node) or not is_instance_valid(sub_v):
 		return
@@ -2424,6 +2948,26 @@ func _maybe_dump_dossier_live(node: Node) -> void:
 				"rows": _serialize_text_value(lc.get("rows"), 0),
 			}
 		_dossier_dump_cache["roll_live"] = roll_snap
+		dirty = true
+
+	var card_v: Variant = node.get("_card")
+	var card_vis: bool = (card_v is CanvasItem and is_instance_valid(card_v) and (card_v as CanvasItem).is_visible_in_tree())
+	if card_vis and not _dossier_card_dumped:
+		_dossier_card_dumped = true
+		var cc: Control = card_v as Control
+		_dossier_dump_cache["card_live"] = {
+			"size": str(cc.size),
+			"vm": _serialize_text_value(cc.get("vm"), 0),
+			"_chips": _serialize_text_value(cc.get("_chips"), 0),
+			"_stats_btn": str(cc.get("_stats_btn")),
+			"_watch": str(cc.get("_watch")),
+			"_atgm_btn": str(cc.get("_atgm_btn")),
+			"_recon_btn": str(cc.get("_recon_btn")),
+			"_scope_btn": str(cc.get("_scope_btn")),
+			"deeds_top": str(cc.call("_deeds_top")) if cc.has_method("_deeds_top") else "",
+			"ammo_base": str(cc.call("_ammo_base")) if cc.has_method("_ammo_base") else "",
+			"status_base": str(cc.call("_status_base")) if cc.has_method("_status_base") else "",
+		}
 		dirty = true
 
 	if dirty:
@@ -2751,6 +3295,12 @@ func _restore_single_node(node: Node) -> void:
 	if scr != null:
 		var sp := scr.resource_path
 		if "town_banner.gd" in sp:
+			if node is Control:
+				var tb_c: Control = node as Control
+				tb_c.self_modulate = Color(1, 1, 1, 1)
+				var tb_ov: Node = tb_c.get_node_or_null("_ZhTwTownOverlay")
+				if tb_ov != null and is_instance_valid(tb_ov):
+					tb_ov.queue_free()
 			for prop in ["_title", "_sub", "_big", "_big_sub", "_event", "_right"]:
 				restored = _restore_prop(node, prop, func(v): node.set(prop, v)) or restored
 		elif "radio_chip.gd" in sp:
@@ -2784,6 +3334,22 @@ func _restore_single_node(node: Node) -> void:
 					var ov: Node = sub_c.get_node_or_null(str(pair[1]))
 					if ov != null and is_instance_valid(ov):
 						ov.queue_free()
+			var card_v: Variant = node.get("_card")
+			if card_v is Control and is_instance_valid(card_v):
+				var face_v: Variant = (card_v as Control).get("_face")
+				if face_v is Control and is_instance_valid(face_v):
+					var fc: Control = face_v as Control
+					fc.self_modulate = Color(1, 1, 1, 1)
+					var cov: Node = fc.get_node_or_null("_ZhTwCardFaceOverlay")
+					if cov != null and is_instance_valid(cov):
+						cov.queue_free()
+		elif "trench_bar.gd" in sp:
+			if node is Control:
+				var tc: Control = node as Control
+				tc.self_modulate = Color(1, 1, 1, 1)
+				var tov: Node = tc.get_node_or_null("_ZhTwTrenchOverlay")
+				if tov != null and is_instance_valid(tov):
+					tov.queue_free()
 
 	if restored and node is CanvasItem:
 		var ci := node as CanvasItem
@@ -3059,7 +3625,7 @@ func _dump_ui_text_tables(ui_guide_hint: Node) -> void:
 	var objs: Array = []
 	if ui_guide_hint != null and is_instance_valid(ui_guide_hint):
 		objs.append(ui_guide_hint)
-	for script_name in ["ui_guide.gd", "rts_sidebar.gd", "hover_plate.gd", "report_guide.gd", "dossier.gd", "foot_bar.gd", "squad_deck.gd", "squad_card.gd", "command_strip.gd", "direct_strip.gd", "hull_card.gd", "stats_sheet.gd", "fire_mission_chip.gd", "detonate_chip.gd"]:
+	for script_name in ["ui_guide.gd", "rts_sidebar.gd", "hover_plate.gd", "report_guide.gd", "dossier.gd", "foot_bar.gd", "squad_deck.gd", "squad_card.gd", "command_strip.gd", "direct_strip.gd", "hull_card.gd", "stats_sheet.gd", "fire_mission_chip.gd", "detonate_chip.gd", "trench_bar.gd"]:
 		var found: Array = _api.find_nodes_by_script(script_name)
 		for fn in found:
 			if fn is Object and is_instance_valid(fn) and not (fn in objs):

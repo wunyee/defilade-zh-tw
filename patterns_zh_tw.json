@@ -642,5 +642,13 @@
   {
     "pattern": "^(?i)([A-Z0-9]+)\\s+in\\s+(\\d+)\\s+XP:\\s+(.+)$",
     "replace": "再獲得 $2 經驗升至 $1：$3"
+  },
+  {
+    "pattern": "^(?i)keeps heads down this near;\\s+(.+)\\s+on the bipod$",
+    "replace": "在此半徑內可壓制敵軍；架設腳架時達 $1"
+  },
+  {
+    "pattern": "^(?i)his cone on a wall's lip;\\s+lying in the dirt\\s+(.+)\\s+more$",
+    "replace": "架於牆緣的散布縮減；臥倒於地面再減 $1"
   }
 ]
